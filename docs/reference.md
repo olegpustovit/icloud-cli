@@ -128,7 +128,36 @@ cargo test --workspace --locked
 
 ## Releases
 
-The tag-triggered workflow in `.github/workflows/release.yml` is configured to build Linux and macOS archives. This cleanup did not create a tag, publish a release or test those targets.
+Build locally from the same clean commit on Linux x86_64 (GNU) and macOS 26
+(Intel and Apple Silicon). Set `tag` to the matching `vX.Y.Z` version. On each
+native host, with the default Cargo target directory, run:
+
+```sh
+set -eu
+make check
+cargo build --release --locked --bin icloud
+test "$(target/release/icloud --version)" = "icloud ${tag#v}"
+host=$(rustc -vV | sed -n 's/^host: //p')
+name="icloud-$tag-$host"
+out=$(mktemp -d)
+mkdir "$out/$name"
+cp target/release/icloud README.md LICENSE "$out/$name/"
+tar -czf "$out/$name.tar.gz" -C "$out" "$name"
+tar -tzf "$out/$name.tar.gz"
+echo "$out/$name.tar.gz"
+```
+
+No signing or notarization is configured. For an explicitly approved release
+only, verify that the pushed tag points to the tested commit. Collect the
+three verified archives in a fresh `dist/` and publish from the checkout with
+GitHub CLI (contents: write):
+
+```sh
+gh release create "$tag" --verify-tag --generate-notes \
+  "dist/icloud-$tag-x86_64-unknown-linux-gnu.tar.gz" \
+  "dist/icloud-$tag-x86_64-apple-darwin.tar.gz" \
+  "dist/icloud-$tag-aarch64-apple-darwin.tar.gz"
+```
 
 ## Security Notes
 
