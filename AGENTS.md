@@ -125,7 +125,9 @@ crates/icloud-bash/
 
 - **Unit tests** in `icloud-bash` modules (`sanitize`, `frontmatter`, `pathmap`, `vfs` as applicable).
 - **`tests/golden_vfs.rs`**: lightweight integration checks (path normalization, classification, frontmatter roundtrip, trivial `Bash` run on `InMemoryFs`).
-- **No live CloudKit in CI** — use fixtures in `icloud-api` where present; exercise real accounts manually.
+- Before pushing, run `make check` locally with stable Rust (rustfmt, Clippy with warnings denied, locked workspace tests). Check Linux x86_64 and macOS on Intel and Apple Silicon before merging; report failed or untested hosts. A push no longer runs CI.
+- **No live CloudKit in automated checks** — use fixtures in `icloud-api` where present; exercise real accounts manually.
+- Follow the [local release procedure](docs/reference.md#releases) only when explicitly asked to publish. Pushing a tag does not publish binaries.
 
 ### Security
 
